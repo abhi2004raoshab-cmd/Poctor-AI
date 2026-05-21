@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProctorAI — Secure Examination Platform</title>
+  <link href="./style.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <script src="./script.js"></script>
+</head>
+<body>
+  <!-- ═══════════════════════════════════════ HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <span class="logo-eye"></span>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">ProctorAI</span>
+        <span class="logo-sub">Secure Examination System</span>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="exam-timer-wrap">
+        <span class="timer-label">TIME REMAINING</span>
+        <span class="exam-timer" id="examTimer">01:30:00</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="session-badge" id="sessionBadge">
+        <span class="badge-dot"></span>
+        <span id="sessionStatus">Session Inactive</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════ MAIN GRID -->
+  <main class="main-grid">
+
+    <!-- ── LEFT: Exam Paper ───────────────────────── -->
+    <section class="panel exam-panel">
+      <div class="panel-header">
+        <span class="panel-label">EXAM PAPER</span>
+        <span class="panel-meta" id="questionCounter">Question 1 / 10</span>
+      </div>
+
+      <div class="question-area" id="questionArea">
+        <div class="question-number">Q<span id="qNum">01</span></div>
+        <div class="question-text" id="questionText">
+          Which of the following best describes the time complexity of binary search on a sorted array of <em>n</em> elements?
+        </div>
+        <div class="options-grid" id="optionsGrid">
+          <label class="option-card" data-idx="0">
+            <input type="radio" name="q1" value="A" />
+            <span class="opt-letter">A</span>
+            <span class="opt-text">O(n)</span>
+          </label>
+          <label class="option-card" data-idx="1">
+            <input type="radio" name="q1" value="B" />
+            <span class="opt-letter">B</span>
+            <span class="opt-text">O(log n)</span>
+          </label>
+          <label class="option-card" data-idx="2">
+            <input type="radio" name="q1" value="C" />
+            <span class="opt-letter">C</span>
+            <span class="opt-text">O(n log n)</span>
+          </label>
+          <label class="option-card" data-idx="3">
+            <input type="radio" name="q1" value="D" />
+            <span class="opt-letter">D</span>
+            <span class="opt-text">O(n²)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="exam-nav">
+        <button class="btn btn-ghost" id="prevBtn" disabled>← Prev</button>
+        <div class="question-dots" id="questionDots"></div>
+        <button class="btn btn-primary" id="nextBtn">Next →</button>
+      </div>
+    </section>
+
+    <!-- ── CENTER: Webcam Feed ─────────────────────── -->
+    <section class="panel cam-panel">
+      <div class="panel-header">
+        <span class="panel-label">PROCTORING FEED</span>
+        <span class="cam-live-badge" id="camBadge">● OFFLINE</span>
+      </div>
+
+      <div class="cam-wrap">
+        <!-- Hidden native video element for capture -->
+        <video id="videoEl" autoplay muted playsinline></video>
+        <!-- Canvas to capture frames -->
+        <canvas id="captureCanvas"></canvas>
+        <!-- Annotated result frame from server -->
+        <img id="annotatedFrame" class="annotated-frame" alt="Proctoring Feed" />
+
+        <div class="cam-placeholder" id="camPlaceholder">
+          <div class="cam-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="4" y="16" width="56" height="36" rx="4"/>
+              <circle cx="32" cy="34" r="10"/>
+              <circle cx="32" cy="34" r="4"/>
+              <rect x="22" y="8" width="20" height="10" rx="2"/>
+            </svg>
+          </div>
+          <p>Camera access required for exam proctoring</p>
+          <button class="btn btn-start" id="startBtn">Start Exam Session</button>
+        </div>
+
+        <!-- Status overlay -->
+        <div class="cam-status-overlay" id="camStatusOverlay">
+          <span class="behavior-chip" id="behaviorChip">Attentive</span>
+        </div>
+
+        <!-- Alert flash overlay -->
+        <div class="alert-flash" id="alertFlash"></div>
+      </div>
+
+      <div class="face-metrics" id="faceMetrics">
+        <div class="metric">
+          <span class="metric-label">HEAD</span>
+          <span class="metric-val" id="metHead">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">EAR</span>
+          <span class="metric-val" id="metEar">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">MOUTH</span>
+          <span class="metric-val" id="metMouth">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">FRAMES</span>
+          <span class="metric-val" id="metFrames">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RIGHT: Dashboard ───────────────────────── -->
+    <section class="panel dashboard-panel">
+      <div class="panel-header">
+        <span class="panel-label">ANALYTICS</span>
+        <button class="btn-icon" id="reportBtn" title="Generate Report">⬇</button>
+      </div>
+
+      <!-- Attention score ring -->
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50" />
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50"
+            stroke-dasharray="314" stroke-dashoffset="314" />
+        </svg>
+        <div class="score-center">
+          <span class="score-num" id="attentionScore">—</span>
+          <span class="score-lbl">ATTENTION</span>
+        </div>
+      </div>
+
+      <!-- Risk level -->
+      <div class="risk-bar-wrap">
+        <span class="risk-label">RISK LEVEL</span>
+        <div class="risk-pill" id="riskPill">—</div>
+      </div>
+
+      <!-- Alert log feed -->
+      <div class="alert-section">
+        <div class="alert-section-header">
+          <span>ALERTS</span>
+          <span class="alert-count" id="alertCount">0</span>
+        </div>
+        <div class="alert-feed" id="alertFeed">
+          <div class="alert-empty">No alerts yet.</div>
+        </div>
+      </div>
+
+      <!-- Behavior breakdown bars -->
+      <div class="breakdown-section">
+        <div class="breakdown-title">BEHAVIOR BREAKDOWN</div>
+        <div class="breakdown-bars" id="breakdownBars">
+          <div class="bbar-row">
+            <span class="bbar-label">Attentive</span>
+            <div class="bbar-track"><div class="bbar-fill" id="barAttentive" style="width:0%"></div></div>
+            <span class="bbar-pct" id="pctAttentive">0%</span>
+          </div>
+          <div class="bbar-row">
+            <span class="bbar-label">Distracted</span>
+            <div class="bbar-track"><div class="bbar-fill bbar-warn" id="barDistracted" style="width:0%"></div></div>
+            <span class="bbar-pct" id="pctDistracted">0%</span>
+          </div>
+          <div class="bbar-row">
+            <span class="bbar-label">Phone Use</span>
+            <div class="bbar-track"><div class="bbar-fill bbar-danger" id="barPhone" style="width:0%"></div></div>
+            <span class="bbar-pct" id="pctPhone">0%</span>
+          </div>
+          <div class="bbar-row">
+            <span class="bbar-label">Away/Hidden</span>
+            <div class="bbar-track"><div class="bbar-fill bbar-neutral" id="barAway" style="width:0%"></div></div>
+            <span class="bbar-pct" id="pctAway">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit exam -->
+      <button class="btn btn-submit" id="submitBtn" disabled>Submit Exam</button>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════ ALERT TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ═══════════════════════════════════════ REPORT MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span>SESSION REPORT</span>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Filled by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modalClose2">Close</button>
+        <button class="btn btn-primary" id="downloadCsvBtn">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
